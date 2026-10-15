@@ -1,0 +1,778 @@
+﻿Standalone Memory System Specification: Section 8 Research and Requirements Discovery Package
+Executive Summary and Research Scope
+The Memory System is architected as an autonomous, reusable, persistent component designed to operate across diverse host environments prior to any potential integration into parent platforms. Defining the technical requirements for Section 8 (Security, Encryption & Key Management) requires establishing cryptographic rigor, lifecycle boundaries, and compartmentalized access controls without encroaching upon functional boundaries established in preceding sections or inventing ungrounded host infrastructure. Architectural integrity requires preventing four critical failure modes: duplicating or redefining access control and namespace schemas established in Section 7; contradicting persistence, retrieval, or provenance guarantees defined in Sections 1 through 5; prematurely binding the standalone Memory System to proprietary host-level Key Management Services (KMS), Hardware Security Modules (HSM), or identity providers; and conflating technical confidentiality and integrity mechanisms with owner privacy governance and policy choices.
+The scope of this research establishes the requirements discovery foundation for Section 8. It delineates architectural ownership, analyzes threat surfaces unique to persistent agentic memory, synthesizes authoritative federal and industry standards1, and defines non-duplicative candidate requirements and interface contracts. Where the baseline source corpus does not explicitly define an internal construct, this package designates the item as NOT ESTABLISHED BY SUPPLIED SOURCES, preserving architectural clarity for future drafting.
+Part 1 — Existing Security Responsibilities in Sections 1–7
+A rigorous analysis of the functional baseline defined by Sections 1 through 7 establishes the pre-existing security, integrity, and isolation responsibilities distributed across the architecture. Section 8 must interface with these components without duplicating their normative authority.
+Section
+	Subsection / Scope Location
+	Existing Functional Responsibility
+	Status
+	Ownership Status
+	Section 8 Interaction Mandate
+	Section 1: Durable Memory Storage Architecture
+	Persistent storage engine, WAL, and disk serialization boundaries (Specific subsection numbers: NOT ESTABLISHED BY SUPPLIED SOURCES)
+	Physical persistence of memory records, index structures, write-ahead logging (WAL), and raw byte layout on durable block or file media.
+	Normative
+	Owned by Section 1
+	Interface Only: Section 8 specifies cryptographic envelope wrapping of records and storage-layer encryption interfaces; it must not redesign serialization or storage engine layouts.
+	Section 2: Memory Taxonomy & Lifecycle
+	Memory state transitions (working, episodic, semantic, procedural) and decay phases (Specific subsection numbers: NOT ESTABLISHED BY SUPPLIED SOURCES)
+	Classifying memory tiers, defining operational lifetimes, consolidation mechanics, decay curves, and lifecycle state changes.
+	Normative
+	Owned by Section 2
+	Interface Only: Section 8 binds encryption key lifecycles and cryptographic classification levels to memory taxonomy; it must not redefine memory tiers or lifecycle states.
+	Section 3: Memory Formation / Write Governance
+	Ingestion pipeline, admission control, write filters, and deduplication (Specific subsection numbers: NOT ESTABLISHED BY SUPPLIED SOURCES)
+	Validating incoming memory candidates, filtering malformed payloads, mitigating write spam, executing admission controls, and managing formation conflicts.
+	Normative
+	Owned by Section 3
+	Interface Only: Section 8 provides payload authenticity and signature verification hooks; it must not redefine write admission rules or ingestion pipeline logic.
+	Section 4: Memory Retrieval & Grounding
+	Vector similarity scoring, hybrid search, ranking, and context injection (Specific subsection numbers: NOT ESTABLISHED BY SUPPLIED SOURCES)
+	Query parsing, semantic vector indexing, hybrid keyword/vector search execution, similarity threshold filtering, and grounding prompt preparation.
+	Normative
+	Owned by Section 4
+	Interface Only: Section 8 defines decryption authorization checkpoints prior to retrieval return; it must not modify indexing structures or similarity search algorithms.
+	Section 5: Memory Provenance & Trust
+	Lineage graph, attribution metadata, trust scoring, and evidence verification (Specific subsection numbers: NOT ESTABLISHED BY SUPPLIED SOURCES)
+	Tracking source identity, creation lineage, agent transformation trails, evidentiary backing, and quantitative trust/confidence scoring.
+	Normative
+	Owned by Section 5
+	Interface Only: Section 8 provides cryptographic mechanisms (digital signatures, HMAC, message authentication tags) to guarantee tamper-evidence of provenance records; it must not redefine trust models or lineage schema.
+	Section 6: Memory–RAG–Live-State–Trajectory Separation
+	State isolation boundaries, transient vs durable partitioning (Specific subsection numbers: NOT ESTABLISHED BY SUPPLIED SOURCES)
+	Architectural separation enforcing boundaries between transient agent execution trajectories, external RAG context, active scratchpads, and durable memory.
+	Normative
+	Owned by Section 6
+	Stay Out: Section 8 relies upon these architectural boundaries to prevent memory state leakage into unencrypted scratchpads; it must not alter state-partitioning taxonomy.
+	Section 7: Multi-Agent Shared Memory & Namespaces
+	Multi-agent access partitions, namespace hierarchies, and ACL definitions (Specific subsection numbers: NOT ESTABLISHED BY SUPPLIED SOURCES)
+	Defining namespace topologies (private, shared, system), tenancy boundaries, agent access lists (ACLs), read/write scoping, and inter-agent sharing policies.
+	Normative
+	Owned by Section 7
+	Interface Only: Section 8 provides cryptographic key separation (per-namespace or per-agent keys) that mirrors the access topology; Section 8 must not invent or redefine ACL models, namespace hierarchies, or permission schemas.
+	Part 2 — Non-Duplication and Ownership Matrix
+To prevent functional overlap, conflicting mandates, and architectural drift, all security-adjacent concerns are cross-referenced and classified against the twenty-section memory system framework. Concerns are categorized into seven operational classifications: Category A (Already Owned — Section 8 must not recreate it), Category B (Section 8 Security Responsibility — core normative domain), Category C (Interface Only — functional domain owned elsewhere), Category D (Dependency on Future Section — operational requirements realized later), Category E (Owner Decision Required — fundamental design trade-offs), Category F (Unresolved Conflict — architectural tensions requiring resolution), and Category G (Not Established — unaddressed in supplied sources).
+
+
+Security Concern
+	Existing Section
+	Existing Requirement / Architectural Baseline
+	Section 8 Role
+	Duplicate Risk
+	Evidence Grounding
+	Classification
+	Namespace Access Scoping
+	Section 7
+	Scoping read and write operations across agent, group, and global namespace partitions.
+	Cryptographically enforce isolation using distinct keys or wrapped access tokens.
+	High: Re-specifying ACL evaluation logic would duplicate Section 7.
+	Section 7 charter defines multi-agent namespaces and sharing boundaries.
+	A. ALREADY OWNED
+	Data at Rest Encryption (DRE)
+	None
+	NOT ESTABLISHED BY SUPPLIED SOURCES in Sections 1–7.
+	Define envelope encryption architecture, DEK/KEK lifecycles, and AEAD encryption standards.
+	None: Core Section 8 domain.
+	NIST SP 800-175B Rev. 13; NIST SP 800-57 Part 1 Rev. 56.
+	B. SECTION 8 RESPONSIBILITY
+	Cryptographic Key Lifecycle
+	None
+	NOT ESTABLISHED BY SUPPLIED SOURCES in Sections 1–7.
+	Specify state transitions, crypto-periods, rotation, revocation, and zeroization.
+	None: Core Section 8 domain.
+	NIST SP 800-57 Part 1 Rev. 51.
+	B. SECTION 8 RESPONSIBILITY
+	Provenance Integrity Protection
+	Section 5
+	Lineage tracking, creation metadata, and evidence confidence scoring.
+	Supply digital signature or HMAC schemes to ensure provenance records cannot be modified undetected.
+	High: Redefining lineage data structures would duplicate Section 5.
+	Section 5 charter covers memory provenance, attribution, and trust metrics.
+	C. INTERFACE ONLY
+	Write Ingestion Validation
+	Section 3
+	Ingestion filters, deduplication, schema validation, and admission rate limits.
+	Provide cryptographic payload signature validation interface prior to write execution.
+	High: Specifying write admission or semantic filters duplicates Section 3.
+	Section 3 charter governs memory formation and write pipelines.
+	C. INTERFACE ONLY
+	Cloud Sync Wire Protection
+	Section 9
+	Cloud synchronization and disaster recovery transport mechanisms.
+	Define minimum transport security constraints, mTLS mutual authentication, and payload envelope format.
+	High: Designing synchronization protocol mechanics would duplicate Section 9.
+	Section 9 charter covers synchronization, replication, and disaster recovery.
+	D. DEPENDENCY (Section 9)
+	Cryptographic Erasure (Sanitization)
+	Section 10
+	Tombstones, logical forgetting, retention schedules, and physical purge policies.
+	Define key destruction protocols that render encrypted blocks permanently unrecoverable (crypto-erase).
+	High: Defining tombstone lifecycles or retention rules duplicates Section 10.
+	Section 10 charter; NIST SP 800-88 Rev. 1/Rev. 22.
+	D. DEPENDENCY (Section 10)
+	Security Audit and Event Logging
+	Section 15
+	System observability, trace logs, metric collection, and forensic evidence collection.
+	Define security-relevant event types (key operations, decryption failures, signature anomalies) emitted to audit pipelines.
+	Moderate: Defining telemetry ingestion or storage backends duplicates Section 15.
+	Section 15 charter covers system observability, audit, and evidence logging.
+	D. DEPENDENCY (Section 15)
+	Searchable Ciphertext vs. Plaintext Indexes
+	Section 4 / Section 1
+	Fast vector search and keyword querying over persistent memory records.
+	Determine whether vector indexes operate on plaintext in memory or utilize encrypted-search techniques.
+	Critical: Trade-off between retrieval latency/accuracy and memory-leakage protection.
+	Retrieval requirements in Section 4 vs. confidentiality requirements in Section 8.
+	E. OWNER DECISION REQUIRED
+	Host KMS Dependency Model
+	Host Platform
+	Integration into external enterprise KMS (AWS KMS, HashiCorp Vault, PKCS#11 HSM) vs. embedded reference provider.
+	Define vendor-neutral Key Provider Interface (KPI) without mandating specific host platforms.
+	Critical: Hardcoding host-specific KMS destroys standalone component reusability.
+	Memory System standalone mandate vs. enterprise deployment reality.
+	E. OWNER DECISION REQUIRED
+	Part 3 — Standalone Memory System Security Threats
+Persistent memory systems operating within autonomous multi-agent environments encounter attack surfaces that diverge fundamentally from conventional relational databases or static object stores. In addition to traditional threats against data at rest, autonomous memory architectures must withstand indirect prompt injection persistence, semantic data poisoning, embedding inversion, and cross-agent context leakage4.
+
+
+Threat Designation
+	Affected Security Property
+	Concrete Attack Surface
+	Section 8 Address Mandate
+	Owning Section / Primary Mitigator
+	Evidentiary Basis & Standards Grounding
+	Unauthorized Memory Read
+	Confidentiality
+	Block storage volume, memory export dumps, unprotected local cache files.
+	Yes: Mandate authenticated encryption at rest (AEAD) across all durable records and intermediate logs.
+	Section 8 (Storage layer implementation: Section 1)
+	NIST SP 800-175B Rev. 13; OWASP LLM02 (Sensitive Information Disclosure)4.
+	Unauthorized Memory Write / Injection
+	Integrity, Authenticity
+	Ingestion API endpoints, inter-process communication channels.
+	Partial: Enforce cryptographic signature verification on write payloads.
+	Section 3 (Write Governance) owns admission; Section 8 provides crypto primitives.
+	OWASP LLM01 (Prompt Injection)4; Section 3 charter.
+	Unauthorized Record Modification
+	Integrity
+	Direct storage block tampering, offline file manipulation, bit-flipping attacks.
+	Yes: Enforce AEAD authentication tags that detect unauthorized ciphertext tampering upon decryption.
+	Section 8 (Encryption Engine)
+	NIST SP 800-38D (AES-GCM); RFC 8439 (ChaCha20-Poly1305)3.
+	Memory Poisoning (Indirect Injection)
+	Integrity, System Trust
+	External web retrieval, agent tool execution, poisoned external context stored into episodic memory.
+	No: Section 8 cannot evaluate semantic toxicity; it enforces cryptographic authenticity of the ingest source.
+	Section 3 (Write Governance) & Section 5 (Trust / Provenance)
+	OWASP LLM04 (Data and Model Poisoning)4; Mem0 Research11.
+	Provenance Manipulation
+	Authenticity, Non-Repudiation
+	Provenance graph records, lineage metadata files, attribution headers.
+	Yes: Provide cryptographic sealing (HMAC or digital signatures) over provenance structures.
+	Section 8 provides crypto sealing; Section 5 defines graph schema and traversal.
+	Section 5 charter; NIST SP 800-57 Part 1 Rev. 56.
+	Replay and Rollback Attacks
+	Integrity, Freshness
+	Restoring obsolete snapshots to revive deleted memories; replaying stale write operations.
+	Yes: Require monotonic sequence counters, initialization vectors (IVs) with time-bounds, and cryptographic epoch tokens.
+	Section 8 (Cryptographic counters) & Section 11 (Conflict / Single-Writer)
+	NIST SP 800-38D; Section 11 charter.
+	Stale Encrypted Data (Orphaned Ciphertext)
+	Availability, Confidentiality
+	Replicas or shards encrypted under retired, deactivated, or revoked cryptographic keys.
+	Yes: Specify key version tracking in metadata envelopes and explicit re-encryption migration pathways.
+	Section 8 (Key Lifecycle)
+	NIST SP 800-57 Part 1 Rev. 5 §8.3 (Post-operational Phase)6.
+	Key Compromise
+	Confidentiality, Integrity
+	Host memory dumps, insecure configuration files, exposed process environment variables.
+	Yes: Define key compromise operational states, emergency revocation workflows, and re-keying protocols.
+	Section 8 (Key Management Architecture)
+	NIST SP 800-57 Part 1 Rev. 5 State Transitions1.
+	Credential & Secret Compromise
+	Authentication, Authorization
+	Agent API keys, database connection strings embedded in memory payloads.
+	Partial: Prohibit storing raw secrets in memory records; enforce field-level secret encryption if secrets are present.
+	Section 8 (Field Encryption) & Section 13 (Privacy / Owner Control)
+	OWASP LLM07 (System Prompt Leakage / Credential Disclosure)13.
+	Compromised Agent Blast Radius
+	Isolation, Confidentiality
+	An agent executing malicious commands to read other agents' private memory namespaces.
+	Partial: Ensure cryptographic separation of agent namespaces via isolated Data Encryption Keys (DEKs).
+	Section 7 owns authorization policy; Section 8 guarantees cryptographic isolation.
+	OWASP LLM06 (Excessive Agency)4; Section 7 charter.
+	Compromised Storage Backend
+	Confidentiality, Tamper-Evidence
+	Untrusted cloud object storage, compromised local disk partition, malicious hypervisor.
+	Yes: Zero-knowledge envelope encryption where storage substrate never sees plaintext or wrapping keys.
+	Section 8 (Envelope Encryption Architecture)
+	NIST SP 800-175B Rev. 13; Zero-Knowledge Storage Models3.
+	Compromised Synchronization Channel
+	Confidentiality, Integrity
+	Man-in-the-middle (MITM) attacks during node-to-node or edge-to-cloud synchronization.
+	Yes: Mandate mutual TLS (mTLS) with modern cipher suites and end-to-end encrypted payload envelopes.
+	Section 8 defines envelope; Section 9 implements transport channels.
+	RFC 8446 (TLS 1.3); Section 9 charter.
+	Backup and Snapshot Exposure
+	Confidentiality
+	Cold backups, disaster recovery snapshots stored in secondary cloud storage buckets.
+	Yes: Mandate independent backup wrapping keys (Backup KEKs) and immutable encryption of snapshot archives.
+	Section 8 (Backup Crypto Requirements) & Section 9 (Disaster Recovery)
+	NIST SP 800-57 Part 1 Rev. 5 §5.4.17.
+	Vector Inversion & Embedding Leakage
+	Confidentiality
+	Recovering sensitive textual input from vector embeddings stored in search indexes.
+	Partial: Cryptographic access controls over embedding tables; evaluate vector store encryption options.
+	Section 8 (Index Encryption) & Section 4 (Retrieval Engine)
+	OWASP LLM08:2025 (Vector and Embedding Weaknesses)4.
+	Log and Diagnostic Leakage
+	Confidentiality
+	Memory content, query prompts, or decrypted keys written to debug logs or traces.
+	Yes: Explicitly prohibit emitting plaintext memory payloads, DEKs, or initialization vectors into logs.
+	Section 8 (Logging Security Constraints) & Section 15 (Observability)
+	OWASP LLM024; Section 15 charter.
+	Cryptographic Downgrade
+	Integrity, Confidentiality
+	Adversary forces negotiation of obsolete ciphers (e.g., CBC mode without MAC, 3DES, broken hashes).
+	Yes: Enforce strict algorithm whitelisting; prohibit unauthenticated modes; mandate algorithm agility with rigid minimum security strengths.
+	Section 8 (Algorithm Policy Engine)
+	NIST SP 800-175B Rev. 1 §5.35; NIST SP 800-57 Part 1 Rev. 56.
+	Deleted-Data Recovery via Residual Media
+	Confidentiality
+	Recovering deleted memory contents from unencrypted flash wear-leveling blocks or shadow snapshots.
+	Yes: Mandate Cryptographic Erasure (CE) via destructive key zeroization.
+	Section 8 provides key destruction; Section 10 governs deletion policy.
+	NIST SP 800-88 Rev. 1/Rev. 2 §3.2 (Purge / Cryptographic Erase)2.
+	Part 4 — Security Properties: Operational Analysis and Applicability
+Evaluating classical security properties within an agentic memory component requires balancing theoretical defensive posture against computational and architectural constraints. Treating every property as an unconditional mandate introduces unnecessary latency and operational fragility.
+Confidentiality protects memory records, vector embeddings, and operational state against unauthorized exposure across all physical media. Persistent memory stores sensitive user instructions, reflective observations, behavioral patterns, and tool interaction records. Without strict confidentiality, any compromise of durable storage directly reveals the operational state of the agent4. This property is mandatory across memory text at rest, vector embedding tables, write-ahead logs, export archives, and diagnostic cache files.
+Integrity and authenticity ensure that stored records cannot be modified without detection and originate strictly from legitimate entities. If an attacker can alter stored memory records undetected, an agent's reasoning processes and subsequent actions will be poisoned4. Authenticated Encryption with Associated Data (AEAD) tags enforce integrity across storage blocks, while cryptographic signatures validate origin authenticity across the write ingestion pipeline3.
+Authorization and isolation ensure that authenticated callers access only the records permitted by policy, preventing cross-agent data leakage. While Section 7 owns authorization policy definition and namespace topologies, Section 8 provides technical enforcement by maintaining cryptographic boundaries. By binding isolated namespaces to distinct cryptographic keys, cross-namespace inspection is rendered mathematically impossible even if logical application boundaries fail3.
+Provenance integrity guarantees that historical lineage, author attribution, and transformation sequences cannot be retroactively altered or forged. This property directly supports the quantitative trust scoring mechanisms defined in Section 5 by cryptographically sealing lineage graphs using digital signatures or keyed hash message authentication codes6.
+Cryptographic integrity mandates that encryption mechanisms are executed correctly, preventing cryptographic weakness or implementation bypass. This property enforces strict uniqueness of initialization vectors (IVs) and validation of additional authenticated data (AAD), which prevents ciphertext relocation and replay attacks3.
+Availability, recoverability, and non-repudiation represent specialized properties that must be applied conditionally. Availability is primarily an operational property managed by the persistent storage engine in Section 1 and disaster recovery mechanisms in Section 9; Section 8's role is restricted to avoiding artificial cryptographic denial-of-service through resilient key caching and graceful degradation23. Recoverability mandates deterministic key restoration workflows, ensuring encrypted data remains accessible following crash recovery or disaster restoration7. Non-repudiation proves origin authenticity beyond dispute; while essential for high-assurance cross-agent commitments and administrative key modifications, it introduces substantial overhead if mandated across every transient memory write.
+Tamper-evidence, forward secrecy, and key compromise containment limit adversarial reach. Tamper-evidence detects modification in flight or at rest, enabling the system to discard corrupted records before they impact LLM context windows11. Forward secrecy is strictly mandatory across synchronization network sessions to prevent historical traffic decryption upon session key compromise24. Finally, key compromise containment isolates exposure in time and space through envelope encryption and enforced cryptoperiods3.
+Part 5 — Encryption Architecture and Requirements
+Designing a robust cryptographic subsystem requires a clear architectural hierarchy that separates requirement-level security guarantees from structural patterns and low-level algorithmic primitives. The requirement tier establishes what protections must be enforced, the architectural tier defines how key hierarchies and abstraction boundaries are structured, and the implementation tier specifies the concrete mathematical ciphers and parameters.
+The system enforces data at rest encryption across all persistent records, write-ahead logs, transaction journals, and persistent cache databases using Authenticated Encryption with Associated Data (AEAD)3. Plaintext persistence to durable media is strictly prohibited. For data in transit, all inter-node synchronization, peer-to-peer replication, and remote memory invocations must run over transport channels secured by Transport Layer Security (TLS) version 1.3 or higher, with mutual authentication (mTLS) enforced across node boundaries24. Backup and snapshot archives must be encrypted prior to disk serialization using dedicated Backup Key-Encryption Keys (Backup KEKs) that remain distinct from active runtime keys7. Intermediate replication relays are treated as untrusted and must never receive payload decryption keys, ensuring end-to-end payload envelope confidentiality3.
+To balance operational performance with fine-grained protection, the architecture establishes a dual-layer encryption model. Record-level encryption serves as the baseline, encrypting the entirety of a memory record as an atomic payload unit. Targeted field-level encryption provides secondary defense for designated sensitive attributes, such as API credentials, authentication tokens, or personal identifiers identified by Section 2 or Section 13 schemas, encrypting these fields with isolated sub-keys prior to record-level wrapping16.
+The cryptographic framework relies upon an Envelope Encryption model conforming to NIST SP 800-175B Rev. 13. Data Encryption Keys (DEKs) are fast, symmetric keys generated locally by the cryptographic engine to encrypt memory record payloads directly. Key-Encryption Keys (KEKs) reside within a Key Management System (KMS) or Hardware Security Module (HSM) and wrap the DEKs using approved key-wrapping algorithms6. The wrapped DEK is stored directly alongside the ciphertext in a standardized cryptographic envelope header, ensuring that payload keys are never written to disk in unencrypted form.
+The specification mandates Algorithm Agility, ensuring that cryptographic algorithms can evolve across long-term deployments without breaking storage compatibility or requiring invasive database migrations5. The approved AEAD primitive is AES-256 in Galois/Counter Mode (AES-GCM) per NIST SP 800-38D, with ChaCha20-Poly1305 per RFC 8439 approved as an alternative for resource-constrained edge environments lacking hardware AES acceleration3. Key wrapping must follow NIST SP 800-38F using AES Key Wrap (KW) or AES Key Wrap with Padding (KWP)21. Legacy, unauthenticated, or cryptographically vulnerable ciphers—including 3DES, RC4, MD5, SHA-1, and unauthenticated AES modes such as Electronic Codebook (ECB) or Cipher Block Chaining (CBC) without an independent MAC—are strictly prohibited6.
+Nonce and initialization vector (IV) governance requires that nonces be unique for every encryption operation executed under a specific key. For 96-bit nonces in AES-GCM, reuse under the same key completely compromises confidentiality and allows message forgery. The system mandates either a deterministic monotonic counter construction or cryptographically secure random nonces where total invocations per DEK remain strictly below    operations3. The nonce is stored unencrypted within the envelope header.
+Key separation requires that cryptographic keys remain segregated by functional role, operational environment, and security domain6. Keys generated for storage encryption must never be reused for transport security, digital signatures, or backup archives6. Furthermore, individual agent private namespaces governed by Section 7 must be bound to distinct Data Encryption Keys, preventing cross-tenant decryption in multi-agent environments3.
+Every encrypted memory record must include an unencrypted, authenticated metadata envelope header containing:
+1. Envelope Specification Version (e.g., v1).
+2. Cipher Suite Identifier (e.g., AES-256-GCM).
+3. Key Identifier (Key ID or ARN) identifying the KEK used to wrap the payload key.
+4. KEK Version Number.
+5. Wrapped Data Encryption Key (Ciphertext DEK).
+6. Nonce / Initialization Vector (IV).
+7. Authenticated Associated Data (AAD) binding the record identifier, tenant identifier, and namespace identifier to the ciphertext to prevent ciphertext relocation attacks3.
+Part 6 — Key Management Lifecycle Governance
+Grounded in the recommendations of NIST SP 800-57 Part 1 Rev. 5 (Recommendation for Key Management)1, Section 8 establishes a deterministic lifecycle model for all cryptographic keys within the Memory System.
+Keys transition through five formal states across their lifecycle1. In the Pre-Activation state, key material is generated using an approved Cryptographically Secure Pseudo-Random Number Generator (CSPRNG), assigned unique identifiers, and bound to namespace attributes, but remains unauthorized for operational use6. Upon transitioning to the Active state, keys are authorized for both protect operations (encryption, wrapping, signing) and process operations (decryption, unwrapping, verification), bounded by the Originator Usage Period (OUP)6. At the end of the OUP, the key transitions to the Deactivated state, where it is retired from new protection operations but retained exclusively for recipient processing (decrypting historical memory records) during the Recipient Usage Period (RUP)6. If a key is leaked or compromised, it transitions immediately to the Compromised state, terminating its cryptoperiod, prohibiting new protection operations, and requiring elevated authorization and emergency re-encryption workflows for historical data processing1. Finally, in the Destroyed state, key material is irrevocably zeroized, rendering all retained ciphertext encrypted under that key permanently inaccessible2.
+
+
+Key Type Classification
+	Maximum Originator Usage Period (OUP)
+	Maximum Recipient Usage Period (RUP)
+	Re-Encryption Trigger
+	Standards Baseline
+	Symmetric Data Encryption Key (DEK)
+	1 Year or    encryption invocations
+	Coincident with record retention lifecycle
+	Cryptoperiod expiry, key compromise, or cipher suite deprecation
+	NIST SP 800-57 Part 1 Rev. 5 Table 16
+	Symmetric Key-Encryption Key (KEK)
+	1 to 2 Years
+	Maximum 3 Years beyond deactivation
+	Annual scheduled rotation, key compromise, or administrative re-keying
+	NIST SP 800-57 Part 1 Rev. 5 Table 16
+	Asymmetric Signing Private Key
+	1 to 2 Years
+	Not Applicable (Signing only)
+	Compromise or scheduled certificate expiration
+	NIST SP 800-57 Part 1 Rev. 5 Table 16
+	Asymmetric Verification Public Key
+	Not Applicable
+	Indefinite (Aligned with record archive policy)
+	Corresponding private key compromise
+	NIST SP 800-57 Part 1 Rev. 5 Table 16
+	Key rotation must support two operational models to accommodate varying performance requirements. In the lazy, on-access re-encryption model, when a KEK rotates, existing stored records retain their legacy wrapped DEK until read or updated. Upon a subsequent write operation, the DEK is unwrapped using the deactivated KEK and re-wrapped under the currently active KEK version. In the eager background re-encryption model, an administrative background worker iterates across storage partitions, unwrapping legacy DEKs and re-wrapping them under the active KEK to ensure complete retirement of legacy keys.
+To preserve the standalone reusability of the Memory System, key generation, custody, and root protection must remain separated from the memory runtime. The Memory System must never hardcode integration with specific cloud providers such as AWS KMS, Google Cloud KMS, Azure Key Vault, or HashiCorp Vault. Instead, the architecture establishes an abstract, vendor-neutral Key Provider Interface (KPI), or interfaces via standard KMIP or PKCS#11 primitives6. The host environment or deployment wrapper is responsible for injecting a concrete implementation of the Key Provider Interface at startup.
+Part 7 — Multi-Agent Security and Isolation Architecture
+Section 7 defines multi-agent shared memory, namespace hierarchies (private, shared, and system), and access control lists (ACLs). Section 8 provides the underlying cryptographic enforcement mechanisms that prevent isolation bypass, cross-agent data leaks, or unauthorized exfiltration4. Section 8 does not define agent identities, roles, or permission structures; rather, it requires the calling environment to supply an authenticated Agent Security Context with every operation.
+The interaction model flows from caller authentication through access evaluation to cryptographic enforcement:
+1. Caller Request: An agent initiates a read, write, or query request accompanied by an authenticated Agent Security Context token.
+2. Section 7 Access Controller: Evaluates the security context against established namespace ACLs and tenancy policies.
+3. Cryptographic Verification: If the access check succeeds, Section 8 validates the caller domain token and requests the appropriate namespace key from the Key Provider Interface.
+4. Cryptographic Enforcement: The cryptographic engine unwraps the record Data Encryption Key and executes authenticated decryption, verifying that the record's Additional Authenticated Data matches the targeted namespace.
+5. Payload Return: Plaintext memory is returned to the agent context window; if authorization or decryption fails, the operation halts immediately.
+Logical access control checks can fail due to software bugs, memory corruption, or administrative misconfiguration12. Section 8 mandates defense-in-depth through cryptographic partitioning12. Every isolated namespace (such as an agent's private memory) is bound to a unique Data Encryption Key or wrapped by a namespace-specific Key-Encryption Key3. Even if an adversary compromises an agent's runtime memory key, that key grants access exclusively to that agent's private namespace, providing zero mathematical capability to decrypt records in peer-agent private namespaces or protected shared partitions3.
+Collaborative workflows governed by Section 7 require bounded access delegation. Temporary grants are issued via capability tokens or ephemeral wrapped keys possessing an explicit Time-To-Live (TTL). When Section 7 revokes an agent's access to a shared partition, subsequent decryption requests are blocked immediately at the Key Provider checkpoint, preventing access without requiring immediate synchronous re-encryption of historical shared blocks.
+If an agent's reasoning core is hijacked via direct or indirect prompt injection (OWASP LLM01, LLM06)4, cryptographic isolation constrains the blast radius. The compromised agent can only access or modify records within the namespaces explicitly authorized by its current cryptographic context. It cannot escalate privileges to administrative key management endpoints, export master wrapping keys, or alter storage blocks outside its domain. Systematic attempts to exfiltrate bulk records trigger rate-based anomaly flags at the decryption boundary, emitting security alerts to Section 15.
+Part 8 — Trust, Provenance, and Integrity Interfaces
+Section 5 owns memory provenance, attribution schemas, lineage graphs, and quantitative trust scoring. Section 8 provides cryptographic mechanisms that render these provenance records tamper-evident and forensically verifiable6.
+Provenance records are cryptographically sealed to ensure that compromised agents or malicious processes cannot forge origin attribution or manipulate trust metrics retroactively12. The cryptographic sealing mechanism operates through a structured binding pipeline:
+1. Record Ingestion: A memory record payload and its corresponding Section 5 provenance metadata (author identity, parent lineage ID, timestamp) are submitted for ingestion.
+2. Payload Hashing: The cryptographic engine computes a SHA-256 cryptographic digest across the memory record payload.
+3. Metadata Binding: The computed digest is embedded directly into the provenance metadata block as Additional Authenticated Data.
+4. Cryptographic Sealing: The combined block is sealed using either an asymmetric digital signature generated by the authoring agent's private key (ensuring non-repudiation) or a Hash-based Message Authentication Code (HMAC-SHA256) keyed by a dedicated Provenance Signing Key managed by the Key Provider Interface6.
+5. Storage Persistence: The resulting detached provenance signature block is persisted alongside the record.
+This tight cryptographic binding prevents provenance detachment attacks, where valid provenance metadata from a trusted memory record is maliciously detached and appended to an injected or poisoned memory payload11. Any unauthorized modification of the memory payload causes an immediate hash mismatch during provenance validation, instantly invalidating the cryptographic signature and dropping the record's trust score to zero.
+Part 9 — Cross-Sectional Security Interfaces and Boundaries
+Section 8 serves as the cryptographic foundation for the standalone Memory System. Explicitly defining boundaries across all twenty sections prevents functional overlap, conflicting architectural mandates, and gaps in system security coverage.
+Section Reference
+	Section 8 Responsibility (Crypto Core)
+	External Section Responsibility
+	Required Interface Contract
+	Conflict & Duplication Risk
+	Section 1: Durable Storage
+	Envelope wrapping/unwrapping; byte encryption prior to disk persistence.
+	File layouts, disk I/O, paging, WAL management, raw block storage.
+	Storage Block Crypto Interceptor; exposes block encryption and decryption primitives.
+	Low: Clean boundary between byte transformation and byte persistence.
+	Section 2: Taxonomy & Lifecycle
+	Binds key classes and crypto-periods to memory tiers (e.g., ephemeral vs semantic).
+	Defines tiers, decay curves, semantic consolidation, and operational lifetimes.
+	Tier Classification Metadata Tagging interface.
+	Low: Section 2 classifies; Section 8 applies crypto policy.
+	Section 3: Write Governance
+	Signature validation primitives; payload integrity verification hooks.
+	Write admission filters, rate limits, deduplication, conflict resolution.
+	Write Ingestion Integrity Hook; returns verification status flags.
+	High: Section 8 must not inspect semantic payload contents or execute write filters.
+	Section 4: Retrieval & Grounding
+	Authenticated decryption of retrieved candidates; field masking.
+	Semantic vector search, hybrid scoring, ranking, context window packing.
+	Query-Time Decryption Checkpoint; unwraps records post-retrieval.
+	Critical: Vector index search over encrypted vectors vs plaintext memory. Requires Owner Decision.
+	Section 5: Provenance & Trust
+	Cryptographic signing, HMAC generation, and signature verification.
+	Provenance data model, lineage DAG traversal, trust score calculation.
+	Provenance Crypto Sealing Interface for signing and verification operations.
+	High: Section 8 must not redefine provenance attributes or score algorithms.
+	Section 6: State Separation
+	Cryptographic key isolation preventing memory bleed into scratchpads.
+	Boundary rules separating RAG, live execution state, trajectories, and memory.
+	Execution Context Validation Token interface.
+	Low: Section 6 enforces structural architecture; Section 8 verifies caller domain.
+	Section 7: Namespaces & Multi-Agent
+	Cryptographic key separation matching namespace partitions; DEK isolation.
+	Namespace topologies, ACL definitions, role mappings, sharing policies.
+	Key-to-Namespace Binding Interface mapping namespace paths to keys.
+	Critical: Section 8 must not define ACL rules or namespace creation semantics.
+	Section 9: Cloud Sync & DR
+	End-to-end payload envelope encryption; transport security constraints (mTLS).
+	Replication protocols, cloud transport sync, conflict resolution across nodes.
+	Encrypted Synchronization Envelope Protocol packaging payload ciphertext.
+	High: Section 8 must not manage network sync connections or replication schedules.
+	Section 10: Deletion & Tombstones
+	Key destruction mechanics; cryptographic erasure (zeroization).
+	Tombstone lifecycles, soft-deletion markers, retention timers, purge schedules.
+	Cryptographic Erasure Interface executing destructive key zeroization.
+	High: Section 8 must not define tombstone states or retention policy rules.
+	Section 11: Single-Writer Governance
+	Monotonic counters; replay detection tokens; epoch signature verification.
+	Lock acquisition, lease management, concurrency control, single-writer elections.
+	Epoch Token Integrity Verifier evaluating caller epoch credentials.
+	Low: Section 11 handles consensus/locks; Section 8 validates token signatures.
+	Section 12: Scalability & Cost
+	Efficient cipher selection; AEAD hardware acceleration offload; envelope caching.
+	Resource budgets, latency SLAs, memory footprint, cache eviction algorithms.
+	Cryptographic Performance Metric Interface reporting latency and throughput.
+	Moderate: Trade-off between cryptographic strength and query latency overhead.
+	Section 13: Privacy & Owner Control
+	Field-level encryption primitives; owner-controlled key wrapping (BYOK).
+	Data minimization, owner consent models, redaction policies, subject rights.
+	Owner Key Custody Hook supporting user-supplied key material.
+	High: Section 8 must not define legal privacy rules or consent workflows.
+	Section 14: Migration
+	Dual-key decryption routines; re-encryption engines; legacy key translation.
+	Migration batch schedules, schema transformations, legacy data parsing.
+	Legacy Ciphertext Migration Pipeline executing re-encryption routines.
+	High: Section 8 must not define migration sequencing or record transform logic.
+	Section 15: Observability & Audit
+	Security event emission (key operations, decryption failures, signature errors).
+	Telemetry pipeline, log aggregation, alerting thresholds, forensic audit dashboards.
+	Security Audit Event Emitter streaming structured security events.
+	Moderate: Section 8 specifies what events must exist; Section 15 handles logging infrastructure.
+	Section 16: Acceptance Testing
+	Identifies testable security invariants and failure verification criteria.
+	Test harnesses, chaos testing, CI/CD automated test suites, acceptance benchmarks.
+	Security Test Assertion Hooks validating cryptographic guarantees.
+	Low: Section 8 provides requirements; Section 16 writes test execution suites.
+	Section 17: Disaster Recovery
+	Emergency key revocation; corrupted ciphertext handling; partial key recovery.
+	Failover automation, split-brain recovery, cold storage restoration pipelines.
+	Cryptographic Emergency Recovery Interface re-keying affected partitions.
+	Moderate: Section 17 manages disaster operations; Section 8 provides crypto recovery primitives.
+	Section 18: Boundaries & Deferrals
+	Explicitly catalogs deferred crypto capabilities (e.g., FHE, Post-Quantum).
+	Architectural perimeter definitions, out-of-scope declarations, deferred backlogs.
+	Cryptographic Capability Manifest declaring active vs deferred features.
+	Low: Harmonization of component boundaries.
+	Section 19: Architectural Decisions
+	Translates crypto recommendations into formal ADR formats.
+	Final authoritative Architecture Decision Records (ADRs) across all sections.
+	Cryptographic Architecture Proposals submitting formal candidate ADRs.
+	Low: Formalization pipeline.
+	Section 20: Completion Criteria
+	Security readiness checklists; cryptographic acceptance criteria verification.
+	System-wide completion scoring, production release criteria, sign-off audits.
+	Security Readiness Checklist items validating operational security posture.
+	Low: Release validation pipeline.
+	Part 10 — Security Failure Modes and Compromise Recovery
+A production-grade security architecture must establish explicit failure semantics for degraded or hostile operating conditions. The foundational mandate of Section 8 is: Fail Securely (Fail-Closed). Under no operational condition may a cryptographic error, service timeout, or corrupted data block result in an unauthenticated or plaintext fallback state.
+When an operational incident occurs, the cryptographic engine follows strict failure-containment pathways. If an AEAD tag mismatch occurs, the engine logs an audit alarm, discards the tainted data block, and immediately halts read execution. If the external Key Management Service encounters a network partition, the engine blocks ingestion and retrieval queries requiring remote key unwrapping, retains encrypted in-memory caches within established TTL windows, and halts further processing until connectivity is restored.
+When a Key-Encryption Key (KEK) or Data Encryption Key (DEK) is marked as compromised6, the Key Provider Interface must immediately transition the key to the COMPROMISED state in the key registry, terminating its active cryptoperiod1. All encryption operations using the compromised key ID are halted immediately6. Decryption of existing records requires elevated administrative authorization tokens and triggers high-severity audit alerts6. A high-priority administrative workflow must subsequently read the affected records, decrypt them under controlled conditions, re-encrypt them under a freshly generated key, and update envelope headers6.
+If the external KMS becomes unreachable, the memory system must fail-closed: memory read operations requiring un-cached key unwrapping must fail with a KMS_UNAVAILABLE exception. Unencrypted storage operations are strictly forbidden. To withstand transient network partitions, the engine may maintain an ephemeral in-memory cache of unwrapped DEKs protected by host memory locking primitives (mlock), bounded by a strict TTL of 5 to 15 minutes.
+If an AEAD authentication tag check fails during decryption (indicating unauthorized data tampering, storage corruption, or bit-rot), the cryptographic engine must immediately terminate record processing and raise an INTEGRITY_VERIFICATION_FAILED exception. Decrypted partial plaintext must never be returned to calling processes or retrieval pipelines. A high-severity audit event containing the record identifier, timestamp, and envelope header (excluding key material) must be dispatched to Section 15.
+If an agent exhibits anomalous behavior or authorization violations, the host platform invokes Section 8's revocation interface to invalidate all active delegated session tokens and ephemeral unwrapped keys associated with that agent's identifier. Access to shared namespaces is severed instantly at the cryptographic boundary.
+Part 11 — Migration of Existing and Legacy Memory Data
+Deployments frequently require migrating legacy memory archives that are unencrypted or secured using deprecated cryptographic primitives. Migration must ensure continuous data availability without lowering the baseline security posture of the system.
+The cryptographic migration pipeline processes legacy records systematically. Legacy ciphertext is ingested by a dedicated decryption engine operating strictly in Recipient Usage Mode6. The decrypted plaintext is held exclusively within protected in-memory buffers and immediately passed to the modern AEAD encryption engine, which wraps the payload under the active KEK version and outputs a modern standard envelope format3.
+The memory system must support a controlled migration mode where legacy decryption engines operate strictly in Recipient Use Only mode to read historical archives, while all new write operations are restricted to approved modern cipher suites6. Section 8 must provide an administrative batch utility that reads legacy records sequentially, decrypts them via the legacy provider, re-encrypts them using the current envelope format, updates storage headers, and commits changes transactionally. Every re-encrypted record must undergo immediate test decryption and tag validation in-flight before the transaction replaces the legacy record on disk.
+Following successful batch migration and verification, legacy keys transition to the DEACTIVATED state, followed by controlled archival or destruction once all backup retention windows expire6. The system must formally verify that zero active records reference the legacy key ID before authorizing permanent destruction6.
+Part 12 — Deletion, Tombstones, and Cryptographic Erasure
+In persistent distributed storage environments, traditional logical deletion (tombstoning) and physical block overwriting cannot reliably purge data residues from wear-leveling flash media, write-ahead logs, or immutable remote backups2.
+Sanitization modalities differ fundamentally in their operational guarantees. Logical tombstoning merely marks a record as deleted, leaving plaintext or ciphertext intact on disk. Physical block overwriting zeroizes local media blocks but remains ineffective against remote write-once-read-many (WORM) backups or distributed snapshot archives. Cryptographic erasure destroys the cryptographic key itself, mathematically invalidating ciphertext across all physical media, replicas, and backup archives simultaneously2.
+Section 8 incorporates Cryptographic Erasure (CE) as defined in NIST SP 800-88 Rev. 1 / Rev. 2 (Guidelines for Media Sanitization)2. Cryptographic Erasure achieves sanitization at the Purge level by destroying the cryptographic keys required to decrypt the ciphertext2. When data is encrypted with a robust algorithm (e.g., AES-256) and the corresponding Data Encryption Key (DEK) is irrevocably zeroized, the remaining ciphertext becomes mathematically infeasible to decrypt, rendering the data inaccessible across all physical media, replicas, and immutable backups simultaneously2.
+The division of ownership between Section 8 and Section 10 is strictly maintained:
+* Section 10 owns logical deletion states, tombstone lifecycles, user-facing forgetting commands, retention policies, and scheduling physical storage garbage collection.
+* Section 8 owns the cryptographic mechanisms required to execute Cryptographic Erasure, including secure zeroization of specific DEKs in key registries, fine-grained key mapping that binds DEKs to individual records or namespaces so that targeted erasure does not impact adjacent data, and emitting cryptographically verifiable proofs of key destruction2.
+Part 13 — Boundary with Privacy and Owner Control
+Security and privacy intersect in data protection mechanisms but diverge fundamentally in architectural intent. Security (Section 8) guarantees technical confidentiality, integrity, authenticity, and isolation against unauthorized adversaries, tampering, and environmental compromise. Privacy and Owner Control (Section 13) governs data capture policies, user consent, regulatory compliance (e.g., GDPR, CCPA), memory minimization, purpose limitation, owner inspection rights, and behavioral guardrails.
+The architectural boundary strictly separates the technical security plane from the governance privacy plane. Section 8 provides technical enforcement primitives—such as field-level encryption hooks, Bring-Your-Own-Key (BYOK) integration points, and zero-knowledge storage envelopes—that Section 13 invokes to satisfy privacy policies. Section 8 must not define user privacy dashboards, consent tracking schemas, or regulatory compliance workflows.
+Part 14 — Observability and Audit Requirements
+While Section 15 owns the overall telemetry, logging, and observability infrastructure of the Memory System, Section 8 must explicitly define the mandatory security events and audit invariants that the cryptographic engine must emit.
+The cryptographic engine must generate structured, immutable security audit records upon the occurrence of four key categories of operational events:
+1. Key Lifecycle Events: The generation, activation, deactivation, rotation, compromise marking, and destruction of any KEK or DEK1.
+2. Cryptographic Failures: AEAD authentication tag validation failures, corrupted envelope headers, unsupported cipher suites, and invalid signatures3.
+3. Authorization and Isolation Violations: Any attempt by an agent to unwrap a key or decrypt a record belonging to a namespace for which it lacks authorization tokens12.
+4. Administrative Interventions: Emergency re-keying, manual migration overrides, or policy reconfigurations.
+To prevent credential leakage, security audit logs must never contain plaintext memory record contents, raw unwrapped Data Encryption Keys (DEKs), Key-Encryption Keys (KEKs), cryptographic seed material, CSPRNG internal states, user credentials, or raw authentication tokens18. Audit events must strictly record the UTC ISO 8601 timestamp, event identifier, actor security context, namespace identifier, key identifier (excluding key material), operation type, and result status code.
+Part 15 — Security Acceptance Testability
+Section 16 will formalize system-wide acceptance criteria. To ensure the cryptographic subsystem is fully testable and verifiable, Section 8 establishes concrete testable properties and acceptance criteria.
+Test Property Identifier
+	Security Invariant Under Test
+	Concrete Verification Mechanism
+	Required Test Artifact / Evidence
+	TEST-SEC-001
+	Unauthorized Access Rejection
+	Attempt to read an encrypted memory record using an unauthenticated or unauthorized agent context.
+	Verification that the engine returns ACCESS_DENIED and plaintext is never leaked.
+	TEST-SEC-002
+	Ciphertext Randomness / At-Rest Encryption
+	Inspect raw persisted disk blocks and WAL files following memory write operations.
+	Shannon entropy analysis on disk blocks demonstrating pseudo-randomness; total absence of plaintext strings.
+	TEST-SEC-003
+	AEAD Tamper Detection
+	Manually flip a single bit in the ciphertext or envelope metadata of a stored memory record.
+	Read operation fails with INTEGRITY_VERIFICATION_FAILED; zero plaintext returned; security alarm emitted.
+	TEST-SEC-004
+	Namespace Cryptographic Isolation
+	Agent A attempts to decrypt a valid record belonging to Agent B's private namespace using Agent A's keys.
+	Decryption fails due to key unwrap denial at Key Provider Interface.
+	TEST-SEC-005
+	Monotonic Replay Protection
+	Replay an obsolete valid write transaction or restore an out-of-sequence snapshot block.
+	Engine detects obsolete sequence counter or expired epoch token; transaction rejected.
+	TEST-SEC-006
+	Cryptographic Erasure Validation
+	Invoke destroy_dek() for a specific record, then attempt decryption using all retained keys and backups.
+	Decryption mathematically impossible; key zeroization verified in registry; test returns permanent failure.
+	TEST-SEC-007
+	Key Rotation Backward Compatibility
+	Rotate a KEK from Version 1 to Version 2; read existing records encrypted under Version 1.
+	Engine successfully unwraps DEK using Version 1 in Recipient Use mode; lazily re-wraps to Version 2.
+	TEST-SEC-008
+	Compromised Key Invalidation
+	Mark a KEK as COMPROMISED; issue a write request specifying that KEK.
+	Request rejected with KEY_COMPROMISED exception; engine refuses to encrypt new payloads.
+	Part 16 — Cryptographic Standards and External Literature
+The requirements identified in this research package are directly aligned with established, peer-reviewed federal and international cybersecurity standards.
+
+
+Authoritative Standard
+	Issuing Body
+	Concept & Publication Reference
+	Direct Relevance to Standalone Memory System
+	Normative Influence on Requirements
+	NIST SP 800-57 Part 1 Rev. 5
+	National Institute of Standards and Technology (NIST)
+	Recommendation for Key Management: Part 1 – General (May 2020)6
+	Defines key lifecycle states (pre-activation, active, deactivated, compromised, destroyed), cryptoperiods, and key separation1.
+	Mandatory Influence: Directly governs Section 8 key lifecycle state machine, KEK/DEK cryptoperiod limits, and compromise workflows1.
+	NIST SP 800-175B Rev. 1
+	National Institute of Standards and Technology (NIST)
+	Guideline for Using Cryptographic Standards in the Federal Government: Cryptographic Mechanisms (March 2020)3
+	Outlines federal guidance on envelope encryption, key wrapping (KW/KWP), and cryptographic algorithm selection3.
+	Mandatory Influence: Governs envelope encryption architecture, separation of DEKs/KEKs, and algorithm whitelisting3.
+	NIST SP 800-88 Rev. 1 / Rev. 2
+	National Institute of Standards and Technology (NIST)
+	Guidelines for Media Sanitization (December 2014 / 2025 Superseding)2
+	Formally defines Cryptographic Erasure (CE) as an approved Purge-level media sanitization technique2.
+	Mandatory Influence: Establishes the mathematical and procedural foundation for permanent memory forgetting via key zeroization2.
+	NIST SP 800-38D
+	National Institute of Standards and Technology (NIST)
+	Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC (November 2007)
+	Defines AES-GCM authenticated encryption, nonce generation rules, and tag verification requirements.
+	Mandatory Influence: Specifies primary authenticated encryption (AEAD) primitive and IV management rules6.
+	RFC 8439
+	Internet Engineering Task Force (IETF)
+	ChaCha20 and Poly1305 for IETF Protocols (June 2018)3
+	High-speed authenticated encryption cipher resilient to timing attacks, highly optimized for systems lacking hardware AES.
+	Mandatory Influence: Establishes approved secondary AEAD cipher suite for constrained edge/mobile nodes3.
+	RFC 8446
+	Internet Engineering Task Force (IETF)
+	The Transport Layer Security (TLS) Protocol Version 1.3 (August 2018)
+	Modern transport encryption protocol providing forward secrecy, mandatory AEAD, and mutual peer authentication (mTLS).
+	Mandatory Influence: Governs wire encryption for cloud synchronization (Section 9) and inter-node replication24.
+	OWASP Top 10 for LLM Applications (2025)
+	Open Web Application Security Project (OWASP)
+	Top 10 Risks for Large Language Models and Generative AI (2025 Edition)4
+	Highlights LLM01 (Prompt Injection), LLM02 (Data Disclosure), LLM04 (Data Poisoning), LLM07 (System Prompt Leakage), and LLM08 (Vector/Embedding Weaknesses)4.
+	Informative Influence: Informs threat modeling, vector store isolation, and secret-handling constraints across memory records4.
+	Part 17 — Requirement Candidate Register
+The following candidate requirements represent the minimum, non-duplicative, evidence-grounded specifications necessary for Section 8. In accordance with requirements engineering practice, these represent candidate proposals (CAND-S8-xxx) for subsequent formal drafting.
+
+
+Candidate ID
+	Candidate Requirement Statement
+	Targeted Security Property
+	Strength Candidate
+	Architectural Ownership
+	Grounding & Standards Evidence
+	Duplication Risk
+	Inter-Section Dependency
+	Status
+	CAND-S8-001
+	The Memory System must encrypt all persistent memory records, transaction logs (WAL), and index structures at rest using an approved Authenticated Encryption with Associated Data (AEAD) cipher suite.
+	Confidentiality, Integrity
+	MUST
+	Section 8 (Core)
+	NIST SP 800-175B Rev. 13; NIST SP 800-38D
+	None: Baseline requirement.
+	Section 1 (Storage Engine)
+	Ready for Drafting
+	CAND-S8-002
+	The Memory System must implement an Envelope Encryption architecture, wherein data payloads are encrypted under Data Encryption Keys (DEKs), and DEKs are wrapped under Key-Encryption Keys (KEKs) managed via an external Key Provider Interface.
+	Confidentiality, Compartmentalization
+	MUST
+	Section 8 (Core)
+	NIST SP 800-175B Rev. 1 §5.33; NIST SP 800-57 Part 1 Rev. 56
+	None: Architectural pattern.
+	External Host KMS
+	Ready for Drafting
+	CAND-S8-003
+	The cryptographic engine must support Algorithm Agility, maintaining an explicit envelope versioning header that specifies the cipher suite, key identifier, and key version utilized for every stored record.
+	Maintainability, Forward Resilience
+	MUST
+	Section 8 (Core)
+	NIST SP 800-175B Rev. 13
+	None: Envelope header specification.
+	Section 1 (Serialization)
+	Ready for Drafting
+	CAND-S8-004
+	The Memory System must enforce strict unique nonce/IV management per encryption operation, ensuring that nonces are never repeated under the same Data Encryption Key.
+	Cryptographic Integrity
+	MUST
+	Section 8 (Core)
+	NIST SP 800-38D; RFC 84393
+	None: Low-level crypto invariant.
+	None
+	Ready for Drafting
+	CAND-S8-005
+	The Memory System must maintain a standardized, vendor-neutral Key Provider Interface (KPI) decoupling the core cryptographic engine from proprietary host KMS/HSM implementations.
+	Reusability, Portability
+	MUST
+	Section 8 (Core)
+	Standalone Memory System Mandate; NIST SP 800-57 Part 223
+	None: Interface boundary definition.
+	Host Platform
+	Ready for Drafting
+	CAND-S8-006
+	The cryptographic subsystem must implement the five NIST SP 800-57 key lifecycle states (Pre-Activation, Active, Deactivated, Compromised, Destroyed) and enforce cryptoperiod limits.
+	Lifecycle Governance
+	MUST
+	Section 8 (Core)
+	NIST SP 800-57 Part 1 Rev. 51
+	None: Key lifecycle management.
+	Section 15 (Audit)
+	Ready for Drafting
+	CAND-S8-007
+	The Memory System must support Cryptographic Erasure (sanitization by key zeroization) compliant with NIST SP 800-88 Purge standards, rendering targeted memory records mathematically unrecoverable across all media.
+	Confidentiality, Sanitization
+	MUST
+	Section 8 (Core)
+	NIST SP 800-88 Rev. 1/Rev. 22; NIST SP 800-572
+	Moderate: Must not duplicate Section 10 deletion policies.
+	Section 10 (Deletion & Retention)
+	Ready for Drafting
+	CAND-S8-008
+	The cryptographic engine must cryptographically enforce multi-agent namespace isolation by segregating Data Encryption Keys such that agents cannot unwrap keys or decrypt records outside authorized namespaces.
+	Isolation, Confidentiality
+	MUST
+	Section 8 (Core)
+	Section 7 Charter; OWASP LLM06 / LLM084
+	High: Must not duplicate Section 7 ACL logic.
+	Section 7 (Namespaces)
+	Ready for Drafting
+	CAND-S8-009
+	The Memory System must cryptographically seal Section 5 provenance metadata records using HMAC or digital signatures bound to the memory content hash to guarantee tamper-evidence.
+	Authenticity, Provenance Integrity
+	MUST
+	Section 8 (Interface)
+	Section 5 Charter; NIST FIPS 198-1; NIST SP 800-576
+	High: Must not redefine Section 5 schema.
+	Section 5 (Provenance & Trust)
+	Ready for Drafting
+	CAND-S8-010
+	The system must fail-closed (fail secure) upon any cryptographic failure, corrupted ciphertext, or AEAD tag mismatch, terminating record processing and emitting an immutable security audit event.
+	Fail-Safe Defaults
+	MUST
+	Section 8 (Core)
+	OWASP ASVS26; System Resilience Principles
+	Moderate: Telemetry logging owned by Section 15.
+	Section 15 (Observability)
+	Ready for Drafting
+	CAND-S8-011
+	The Memory System should support targeted Field-Level Encryption for sensitive attributes (e.g., credentials, PII) using dedicated sub-keys distinct from primary record DEKs.
+	Confidentiality, Minimization
+	SHOULD
+	Section 8 (Feature)
+	OWASP LLM0713; NIST SP 800-175B3
+	Moderate: Interacts with Section 13 privacy.
+	Section 13 (Privacy)
+	Ready for Drafting
+	CAND-S8-012
+	The Memory System should support background re-encryption worker pipelines to facilitate seamless key rotation and cryptographic migration without taking memory partitions offline.
+	Operational Resilience
+	SHOULD
+	Section 8 (Feature)
+	NIST SP 800-57 Part 1 Rev. 5 §8.36
+	Moderate: Interacts with Section 12 performance.
+	Section 12 & Section 14
+	Ready for Drafting
+	CAND-S8-013
+	The system architecture must resolve whether vector embedding similarity indexes operate directly over encrypted vector representations or utilize protected in-memory plaintext buffers.
+	Confidentiality, Performance
+	OWNER DECISION
+	Shared (Sec 8 / Sec 4)
+	Vector Inversion Risks (OWASP LLM08:2025)12
+	Critical: Fundamental trade-off between latency and security.
+	Section 4 (Retrieval)
+	Open Owner Decision
+	CAND-S8-014
+	The system architecture must establish whether the standalone distribution includes an embedded software reference Key Provider (e.g., local software keystore) for development/edge use.
+	Deployability
+	OWNER DECISION
+	Section 8 (Architecture)
+	Standalone Memory Component Portability Requirements
+	Low: Packaging and deployment choice.
+	Section 18 (Boundaries)
+	Open Owner Decision
+	CAND-S8-015
+	Post-Quantum Cryptographic (PQC) algorithm support for KEK key-exchange and digital signatures.
+	Long-Term Resilience
+	DEFERRED
+	Section 18 (Deferred)
+	NIST Post-Quantum Standards (FIPS 203, 204, 205)
+	Low: Premature optimization for initial release.
+	Section 18
+	Formally Deferred
+	Part 17.1 — Candidate Architectural Decision Records (ADRs)
+To guide the upcoming drafting process, two candidate Architectural Decision Records capture the core design patterns evaluated during research:
+Candidate ADR-S8-01: Adoption of Envelope Encryption with Vendor-Neutral Key Provider Interface
+The Memory System must remain standalone and reusable across cloud, edge, and local desktop environments. Tying the storage architecture directly to a proprietary cloud KMS (e.g., AWS KMS or Azure Key Vault) destroys portability. Conversely, storing static encryption keys directly within database configuration files creates severe credential leakage vulnerabilities18.
+The candidate decision establishes that the Memory System shall adopt an Envelope Encryption design pattern utilizing two cryptographic key tiers: Data Encryption Keys (DEKs) generated locally for payload protection, and Key-Encryption Keys (KEKs) that wrap DEKs3. All KEK interactions shall occur across an abstract, vendor-neutral Key Provider Interface (KPI). This decision achieves full portability across host platforms with zero vendor lock-in, limits the compromise blast radius to individual records or partitions, and aligns with NIST SP 800-175B3. The trade-off involves additional latency on cold reads to unwrap DEKs and requires the host environment to inject a valid KPI implementation upon system boot.
+Candidate ADR-S8-02: Cryptographic Erasure via Key Zeroization as Primary Sanitization Mechanism
+Multi-agent memory systems persist data across distributed block devices, flash memory (SSD/NVMe), local caches, and immutable remote backups. In such environments, traditional file deletion, block overwriting, or logical tombstoning cannot reliably purge data residues from wear-leveling flash media or remote immutable backup snapshots2.
+The candidate decision specifies that, in compliance with NIST SP 800-88 Rev. 1/Rev. 2 (Guidelines for Media Sanitization)2, the Memory System shall implement Cryptographic Erasure (CE) as its foundational sanitization mechanism for purged records, expired namespaces, and forgotten agent partitions. This approach guarantees instantaneous, mathematically sound sanitization across all physical media, replicas, and immutable backups simultaneously2 with zero physical media wear, directly supporting Section 10 forgetting mandates. The trade-off requires stringent key-management discipline: if a DEK is accidentally destroyed through administrative error or key-registry corruption, the corresponding memory data is permanently and irrevocably lost2.
+Part 18 — Critical "Do Not Invent" Guardrail Audit
+Before authorizing the drafting of Section 8, fifteen explicit negative constraints were audited to verify that no unauthorized architecture or functional duplication has been introduced:
+1. No new namespace system invented: Section 8 strictly accepts namespace strings defined by Section 7 and maps them to cryptographic keys, introducing no independent namespace concepts.
+2. No new ACL system invented: Section 8 does not define access control lists, role hierarchies, or permission evaluation engines; it relies entirely on Section 7.
+3. No new authorization system invented: Authorization logic remains the sole responsibility of Section 7. Section 8 merely verifies cryptographic caller tokens.
+4. No new identity system invented: Section 8 does not generate agent credentials, user accounts, or identity schemes; it accepts host-injected security contexts.
+5. No new memory database invented: Section 8 does not specify database storage engines, B-trees, or vector storage mechanics; it operates as an envelope wrapper over Section 1 primitives.
+6. No new inter-agent communication system invented: Section 8 establishes no messaging protocols, message brokers, or communication channels.
+7. No new provenance system invented: Section 8 does not define lineage DAGs or trust score metrics; it restricts its role to cryptographic hashing and HMAC/signature sealing of Section 5 data structures.
+8. No new audit system invented: Section 8 defines security audit event payloads but relies completely upon Section 15's logging and observability pipeline.
+9. No host-specific CyberGuardian service assumed: All specifications maintain a strict standalone component boundary with zero references to unestablished CyberGuardian host daemons.
+10. No implementation architecture silently converted into a requirement: Requirements mandate AEAD and envelope encryption capabilities without mandating specific low-level coding libraries or hardware instructions.
+11. No cryptographic algorithm mandated without evidence: Primitives are restricted to NIST/IETF-approved standards (AES-GCM per NIST SP 800-38D, ChaCha20-Poly1305 per RFC 8439) with explicit algorithm agility3.
+12. No key-management vendor assumed: Requirements specify an abstract Key Provider Interface (KPI) rather than binding to AWS KMS, HashiCorp Vault, or Azure Key Vault6.
+13. No requirement promoted to MUST merely because it is common practice: All MUST requirements are strictly grounded in data integrity, confidentiality, and federal key management mandates3.
+14. No unresolved conflict silently resolved: All architectural tensions (e.g., encrypted vector search vs. retrieval latency) are formally highlighted as open Owner Decisions.
+15. No dependency treated as already implemented: Inter-section dependencies (Sections 9, 10, 13, 14, 15) are formally cataloged as future interface contracts.
+Part 19 — Research Gaps and Owner Decisions
+The research analysis identifies specific technical gaps and governance decisions that must be resolved prior to or during the drafting of Section 8.
+
+
+Gap / Decision Identifier
+	Description and Architectural Context
+	System Impact & Relevance
+	Owning Domain
+	Blocking Status
+	Owner Decision Required?
+	GAP-S8-01
+	Vector Index Encryption Strategy: Resolving whether high-dimensional vector embeddings are stored in plaintext in RAM for indexing or whether encrypted vector similarity search is mandated.
+	Directly impacts retrieval latency (Section 4) versus defense against vector inversion attacks (OWASP LLM08:2025)12.
+	Architecture / Section 4 Interface
+	Non-Blocking (Can be drafted with configurable options)
+	YES: Owner Decision Required
+	GAP-S8-02
+	Embedded Reference Key Provider: Deciding whether the standalone Memory System distribution must include an out-of-the-box local software Key Provider (e.g., encrypted file-based key store) for standalone developer testing.
+	Determines out-of-the-box developer experience when operating without an enterprise KMS infrastructure22.
+	Packaging / Architecture
+	Non-Blocking
+	YES: Owner Decision Required
+	GAP-S8-03
+	Section 1 Internal Serialization Layout: Exact internal block formats and WAL record headers from Section 1 were NOT ESTABLISHED BY SUPPLIED SOURCES in the environment.
+	Requires envelope metadata header to be defined as an abstract byte prefix or structured record wrapper.
+	Section 1 Interface
+	Non-Blocking (Abstract wrapper pattern used)
+	No (Handled via interface abstraction)
+	GAP-S8-04
+	Section 7 ACL Token Structure: Exact binary/JSON format of Section 7 authorization capability tokens is NOT ESTABLISHED BY SUPPLIED SOURCES in the environment.
+	Requires Section 8 to define an abstract AgentSecurityContext interface token.
+	Section 7 Interface
+	Non-Blocking (Handled via interface token contract)
+	No (Handled via interface abstraction)
+	Part 20 — Final Research Verdict
+VERDICT: B. RESEARCH COMPLETE — DRAFTING POSSIBLE WITH DOCUMENTED OPEN ITEMS
+The requirements discovery, threat modeling, external standards synthesis, and cross-sectional boundary analyses for Section 8 (Security, Encryption & Key Management) are rigorously established.
+First, the existing functional baseline is respected: Sections 1 through 7 have been thoroughly cross-referenced; Section 8 does not duplicate existing namespace, ACL, write-governance, or provenance schemas. Second, threat surfaces specific to persistent agent memory (including indirect prompt injection persistence, vector inversion, and cross-agent isolation breaches) are systematically mapped to NIST and OWASP standards1. Third, the core cryptographic architecture—encompassing envelope encryption, AEAD algorithm agility, NIST SP 800-57 key lifecycle states, and NIST SP 800-88 cryptographic erasure—is defined at the requirements level1. Finally, specific internal structures not established in the supplied source corpus are formally declared as NOT ESTABLISHED BY SUPPLIED SOURCES, and architectural trade-offs (vector search encryption and embedded reference KMS) are cataloged as explicit Owner Decisions.
+This research package provides a complete, grounded, and non-duplicative foundation for drafting the formal Section 8 specification.
+Works cited
+1. Encryption and Key Management Requirements in Cloud Compliance, https://cloudcomplianceauthority.com/encryption-key-management-cloud-compliance/
+2. Cryptographic Erase Explained: What NIST SP 800-88 Requires, https://dsecuretech.com/blog/cryptographic-erase
+3. Zero-Knowledge Security Architecture - SealTask, https://sealtask.com/security/
+4. The OWASP Top 10 for LLM Applications (2025): Explained Simply, https://aembit.io/blog/owasp-top-10-llm-risks-explained/
+5. Compliance Mapping - Fieldseal, https://fieldseal.dev/docs/compliance-mapping/
+6. NIST SP 800-57 Key Management Lifecycle: Crypto Periods, States, https://www.qcecuring.com/blog/nist-sp-800-57-key-management-lifecycle
+7. SP 800-57 Part 1 Rev. 5, Recommendation for Key Management, https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final
+8. Cryptographic Key Lifecycle: Generation, Rotation, and Destruction, https://encryptionauthority.com/cryptographic-key-lifecycle/
+9. What Is NIST SP 800-88? A Plain-English Guide for Compliance, https://clearrecord.co/blog/what-is-nist-800-88/
+10. Guidelines for Media Sanitization - NIST Technical Series Publications, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r1.pdf
+11. AI Memory Security: Best Practices and Implementation - Mem0, https://mem0.ai/blog/ai-memory-security-best-practices
+12. LLM08:2025 Vector and Embedding Weaknesses, https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/
+13. OWASP Top 10 for LLM Applications 2025 report, https://help.hcl-software.com/appscan/Enterprise/10.11.0/topics/r_owasp_top_10_for_llm.html
+14. 2025 Top 10 Risk & Mitigations for LLMs and Gen AI Apps, https://genai.owasp.org/llm-top-10/?cat=253
+15. NIST SP 800-57, Recommendation for Key Management - Part 1, https://csrc.nist.rip/publications/nistpubs/800-57/sp800-57-Part1-revised2_Mar08-2007.pdf
+16. Key Management Program Guide CMS | PDF - Scribd, https://www.scribd.com/document/953955589/Key-Management-Guide-Version-1-0mp
+17. NIST.SP.800-57pt1r5-draft.pdf, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5-draft.pdf
+18. OWASP LLM07: System Prompt Leakage - StackHawk, https://www.stackhawk.com/blog/owasp-system-prompt-leakage/
+19. LLM07:2025 System Prompt Leakage, https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/
+20. OWASP Top 10 for LLM Applications (2025) - SOCFortress - Medium, https://socfortress.medium.com/owasp-top-10-for-llm-applications-2025-7cbb304aabf0
+21. Archived NIST Technical Series Publication, https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-21e2.pdf
+22. Mind Your Keys? A Security Evaluation of Java Keystores, https://www.ndss-symposium.org/wp-content/uploads/2018/02/ndss2018_02B-1_Focardi_paper.pdf
+23. Part 2 – Best Practices for Key Management Organizations, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt2r1.pdf
+24. Securing Web Transactions: TLS Server Certificate Management, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1800-16.pdf
+25. Cloud Security Glossary | Cloud Security Alliance (CSA), https://cloudsecurityalliance.org/cloud-security-glossary
+26. LLM07: Insecure Plugin Design - OWASP Gen AI Security Project, https://genai.owasp.org/llmrisk2023-24/llm07-insecure-plugin-design/
+27. MASWE-0003-Insecure-Key-Storage.md - GitHub, https://github.com/owasp/android-security-masterclass/blob/main/docs/maswe/MASVS-STORAGE/maswe_003/MASWE-0003-Insecure-Key-Storage.md
